@@ -21,7 +21,11 @@ export class AuthService {
   constructor(private userService: UserService) {}
 
   async verifyCredentials(email: string, plainPassword: string) {
-    const user = await User.findByOrFail({ email })
+    const user = await User.findBy({ email })
+    if (!user) {
+      return false
+    }
+
     const validPassword = await hash.verify(user.password, plainPassword)
 
     return validPassword ? user : false

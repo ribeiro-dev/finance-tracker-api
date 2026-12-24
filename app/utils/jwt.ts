@@ -12,12 +12,12 @@ class JwtUtil {
         payload,
       },
       env.get('APP_KEY'),
-      { expiresIn: '1 hour' }
+      { expiresIn: JwtUtil.expirationTime }
     )
 
     return {
       accessToken: token,
-      expiresAt: new Date().getTime() + JwtUtil.expirationTime,
+      expiresAt: Date.now() + JwtUtil.expirationTime * 1000,
     }
   }
 
