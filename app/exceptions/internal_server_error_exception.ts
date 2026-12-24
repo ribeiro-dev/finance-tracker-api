@@ -16,6 +16,6 @@ export default class InternalServerErrorException extends Exception {
       },
     }
 
-    return ctx.response.badRequest(responseBody)
+    return ctx.response.internalServerError(responseBody)
   }
 }

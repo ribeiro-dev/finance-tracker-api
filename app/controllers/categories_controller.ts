@@ -4,6 +4,7 @@ import { createCategoryValidator, updateCategoryValidator } from '#validators/ca
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ISuccessResponse } from '../interfaces/responses.js'
+import { ICategoryRetrieve } from '../interfaces/categories.js'
 import NotFoundException from '#exceptions/not_found_exception'
 
 @inject()
@@ -27,9 +28,10 @@ export default class CategoriesController {
 
   async store({ request, response }: HttpContext) {
     const userId = request.user.id
+    // Fora do `try`: payload inválido responde 422, não E_INTERNAL_SERVER_ERROR
+    const payload = await request.validateUsing(createCategoryValidator)
 
     try {
-      const payload = await request.validateUsing(createCategoryValidator)
       const created = await this.categoryService.create({ ...payload, userId })
 
       const responseBody: ISuccessResponse = {
@@ -55,20 +57,24 @@ export default class CategoriesController {
       throw new NotFoundException('Category not found')
     }
 
+    let updated: ICategoryRetrieve | false
     try {
-      const updated = await this.categoryService.update(payload, categoryId, userId)
-      if (!updated)
-        throw new Error()
-
-      const responseBody: ISuccessResponse = {
-        data: updated
-      }
-
-      return response.ok(responseBody)
+      updated = await this.categoryService.update(payload, categoryId, userId)
     } catch (error) {
+      console.error(error)
       throw new InternalServerErrorException('Erro ao atualizar categoria')
     }
 
+    // Categoria apagada entre a checagem acima e a gravação: o service devolve false
+    if (!updated) {
+      throw new NotFoundException('Category not found')
+    }
+
+    const responseBody: ISuccessResponse = {
+      data: updated,
+    }
+
+    return response.ok(responseBody)
   }
 
   async delete({ request, response }: HttpContext) {

@@ -167,9 +167,7 @@ test.group('Auth | register (INV-003, INV-014)', (group) => {
       .post('/api/auth/register')
       .json({ email: owner.user.email, password: 'secret123' })
 
-    // Current behavior: ConflictException.handle() answers with response.badRequest(), so the status is 400
-    // even though the class declares 409 (divergence from INV-003, reported to the orchestrator)
-    response.assertStatus(400)
+    response.assertStatus(409)
     assert.equal(response.body().error.code, 'E_CONFLICT')
     const users = await User.query().where('email', owner.user.email)
     assert.lengthOf(users, 1)

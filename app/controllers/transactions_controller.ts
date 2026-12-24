@@ -88,26 +88,20 @@ export default class TransactionsController {
       throw new BadRequestException('Invalid category id')
     }
 
+    let updated
     try {
-      const updated = await this.transactionService.update(payload as ITransactionUpdate, transactionId)
-      if (!updated)
-        throw new Error()
-
-      return response.ok({ data: updated } as ISuccessResponse)
-
+      updated = await this.transactionService.update(payload as ITransactionUpdate, transactionId)
     } catch (error) {
       console.error(error)
-
-      // ATENÇÃO: se a transação for apagada entre a checagem acima e a gravação,
-      // o service devolve null e cai no `throw new Error()`, sem `code`: a resposta é
-      // E_INTERNAL_SERVER_ERROR com status 400, e não o 404 dos demais casos.
-      // O ramo E_ROW_NOT_FOUND abaixo não é alcançado por esse caminho
-      if (error.code === 'E_ROW_NOT_FOUND') {
-        throw new BadRequestException('Transaction not found')
-      }
-
       throw new InternalServerErrorException('Error updating transaction')
     }
+
+    // Transação apagada entre a checagem acima e a gravação: o service devolve null
+    if (!updated) {
+      throw new NotFoundException('Transaction not found')
+    }
+
+    return response.ok({ data: updated } as ISuccessResponse)
   }
 
   async destroy({ request, response }: HttpContext) {
@@ -119,9 +113,11 @@ export default class TransactionsController {
       throw new NotFoundException('Transaction not found')
     }
 
+    // Transação apagada entre a checagem acima e a remoção: o service devolve false
     const deleted = await this.transactionService.delete(transactionId)
-    if (!deleted)
-      throw new InternalServerErrorException()
+    if (!deleted) {
+      throw new NotFoundException('Transaction not found')
+    }
 
     return response.ok({ data: deleted } as ISuccessResponse)
   }

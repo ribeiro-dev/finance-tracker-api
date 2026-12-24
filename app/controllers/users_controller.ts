@@ -42,8 +42,10 @@ export default class UsersController {
     const user = await this.userService.findById(userId)
     if (!user) throw new NotFoundException('User not found')
 
+    // Fora do `try`: payload inválido responde 422, não E_INTERNAL_SERVER_ERROR
+    const payload = await request.validateUsing(updateUserValidator)
+
     try {
-      const payload = await request.validateUsing(updateUserValidator)
 
       const updateData = {
         name: payload.name,
@@ -74,12 +76,16 @@ export default class UsersController {
     if (Number(userId) !== request.user.id) throw new NotFoundException('User not found')
 
     try {
-      // ATENÇÃO: apagar uma conta já apagada (token ainda válido) responde
-      // E_INTERNAL_SERVER_ERROR, com status 400 (o handle() da exceção usa badRequest)
       await this.userService.delete(userId)
       return response.noContent()
     } catch (error) {
       console.error(error)
+
+      // Conta já apagada (o token continua válido até expirar)
+      if (error.code === 'E_ROW_NOT_FOUND') {
+        throw new NotFoundException('User not found')
+      }
+
       throw new InternalServerErrorException('Error deleting user')
     }
   }

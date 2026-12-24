@@ -16,6 +16,6 @@ export default class ConflictException extends Exception {
       },
     }
 
-    return ctx.response.badRequest(responseBody)
+    return ctx.response.conflict(responseBody)
   }
 }

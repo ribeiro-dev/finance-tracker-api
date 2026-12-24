@@ -187,4 +187,35 @@ test.group('Users | own account only (ALT-05, ALT-06, ALT-07, ALT-08)', (group) 
     assert.equal(response.body().error.code, 'E_NOT_FOUND')
     assert.isNull(await User.find(owner.user.id))
   })
+  test('DELETE /users/:id of the own account already deleted returns 404 E_NOT_FOUND', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+    // The token stays valid after the account is gone
+    await User.query().where('id', owner.user.id).delete()
+
+    const response = await client
+      .delete(`/api/users/${owner.user.id}`)
+      .header('Authorization', owner.auth)
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+  })
+
+  test('PUT /users/:id of the own account with an invalid payload returns 422 and changes nothing', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const response = await client
+      .put(`/api/users/${owner.user.id}`)
+      .header('Authorization', owner.auth)
+      .json({ name: 'x'.repeat(51) })
+
+    response.assertStatus(422)
+    const stored = await User.findOrFail(owner.user.id)
+    assert.equal(stored.name, owner.user.name)
+  })
 })

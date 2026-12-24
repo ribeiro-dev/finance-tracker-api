@@ -93,7 +93,7 @@ test.group('Categories | owner CRUD (INV-001, INV-005, INV-006, INV-010)', (grou
       .header('Authorization', owner.auth)
       .json({})
 
-    assert.isAtLeast(response.status(), 400)
+    response.assertStatus(422)
     const stored = await Category.query().where('user_id', owner.user.id)
     assert.lengthOf(stored, 0)
   })
