@@ -3,6 +3,8 @@ import { defineConfig } from '@adonisjs/lucid'
 
 const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_DATABASE, NODE_ENV } = process.env
 const isProduction = NODE_ENV === 'production'
+// Tests use a separate SQLite file so they never touch the development database
+const sqliteFile = NODE_ENV === 'test' ? 'db.test.sqlite3' : 'db.sqlite3'
 
 const dbConfig = defineConfig({
   connection: isProduction ? 'postgres' : 'sqlite',
@@ -10,7 +12,7 @@ const dbConfig = defineConfig({
     sqlite: {
       client: 'better-sqlite3',
       connection: {
-        filename: app.tmpPath('db.sqlite3'),
+        filename: app.tmpPath(sqliteFile),
       },
       useNullAsDefault: true,
       migrations: {

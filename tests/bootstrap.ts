@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs'
 import { assert } from '@japa/assert'
 import { apiClient } from '@japa/api-client'
 import app from '@adonisjs/core/services/app'
@@ -23,7 +24,13 @@ export const plugins: Config['plugins'] = [assert(), apiClient(), pluginAdonisJS
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [],
+  setup: [
+    // tmp/ is gitignored and better-sqlite3 does not create the parent directory
+    () => {
+      mkdirSync(app.tmpPath(), { recursive: true })
+    },
+    () => testUtils.db().migrate(),
+  ],
   teardown: [],
 }
 
