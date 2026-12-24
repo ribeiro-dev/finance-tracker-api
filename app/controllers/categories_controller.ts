@@ -49,7 +49,7 @@ export default class CategoriesController {
     const payload = await request.validateUsing(updateCategoryValidator)
 
     // 404 também para categoria de outro usuário, para não revelar IDs.
-    // Fica fora do `try`, que transformaria a exceção em 500
+    // Fica fora do `try`, cujo `catch` trocaria a exceção por E_INTERNAL_SERVER_ERROR
     const categoryExists = await this.categoryService.userIsOwner(categoryId, userId)
     if (!categoryExists) {
       throw new NotFoundException('Category not found')

@@ -74,7 +74,8 @@ export default class UsersController {
     if (Number(userId) !== request.user.id) throw new NotFoundException('User not found')
 
     try {
-      // ATENÇÃO: apagar uma conta já apagada (token ainda válido) responde 500
+      // ATENÇÃO: apagar uma conta já apagada (token ainda válido) responde
+      // E_INTERNAL_SERVER_ERROR, com status 400 (o handle() da exceção usa badRequest)
       await this.userService.delete(userId)
       return response.noContent()
     } catch (error) {

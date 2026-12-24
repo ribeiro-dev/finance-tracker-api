@@ -99,7 +99,9 @@ export default class TransactionsController {
       console.error(error)
 
       // ATENÇÃO: se a transação for apagada entre a checagem acima e a gravação,
-      // a resposta é 400, e não o 404 usado nos demais casos
+      // o service devolve null e cai no `throw new Error()`, sem `code`: a resposta é
+      // E_INTERNAL_SERVER_ERROR com status 400, e não o 404 dos demais casos.
+      // O ramo E_ROW_NOT_FOUND abaixo não é alcançado por esse caminho
       if (error.code === 'E_ROW_NOT_FOUND') {
         throw new BadRequestException('Transaction not found')
       }
