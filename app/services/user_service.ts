@@ -2,6 +2,7 @@ import User from '#models/user'
 import { IUserRetrieve, IUserUpdate } from '../interfaces/user.js'
 
 export class UserService {
+  // Filtrado por id: a API não expõe contas de terceiros
   async findAllByUserId(userId: number): Promise<IUserRetrieve[]> {
     const users = await User.query()
       .select('*')

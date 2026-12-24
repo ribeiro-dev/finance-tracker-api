@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken'
 import { IJwtPayload, IJwtUser } from '../interfaces/jwt.js'
 
 class JwtUtil {
+  // Em segundos; fonte única do `exp` do token e do `expiresAt` devolvido
   private static expirationTime = 3600
 
   static generateAccessToken(payload: any) {
@@ -17,6 +18,7 @@ class JwtUtil {
 
     return {
       accessToken: token,
+      // Timestamp em milissegundos
       expiresAt: Date.now() + JwtUtil.expirationTime * 1000,
     }
   }

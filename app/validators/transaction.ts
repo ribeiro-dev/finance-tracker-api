@@ -2,6 +2,7 @@ import vine from '@vinejs/vine'
 import { TransactionType } from '../enums/transaction.js'
 import { DateTime } from 'luxon'
 
+// Exportado para o validator de relatórios usar a mesma conversão de data
 export const formatDate = (date: Date) => DateTime.fromJSDate(date).toSQLDate()
 
 export const getTransactionsValidator = vine.compile(

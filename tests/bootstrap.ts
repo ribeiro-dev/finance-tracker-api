@@ -29,6 +29,7 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
     () => {
       mkdirSync(app.tmpPath(), { recursive: true })
     },
+    // Migra o banco de teste antes da suíte e desfaz as migrações ao final
     () => testUtils.db().migrate(),
   ],
   teardown: [],

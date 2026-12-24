@@ -49,6 +49,8 @@ export default class TransactionsController {
     const userId = request.user.id
     const payload = await request.validateUsing(createTransactionValidator)
 
+    // O `await` é indispensável: sem ele a Promise é sempre verdadeira e uma
+    // categoria de outro usuário seria aceita
     const categoryBelongsToUser = await this.categoryService.userIsOwner(payload.categoryId, userId)
     if (!categoryBelongsToUser) {
       throw new BadRequestException('Category is not valid')
@@ -73,6 +75,8 @@ export default class TransactionsController {
 
     const payload = await request.validateUsing(updateTransactionValidator)
 
+    // Inexistente e de outro usuário recebem o mesmo 404, para não revelar IDs.
+    // Não usar 401: o frontend desloga o usuário ao recebê-lo
     const transaction = await this.transactionService.findById(transactionId)
     if (!transaction || transaction.creator.id !== userId) {
       throw new NotFoundException('Transaction not found')
@@ -94,6 +98,8 @@ export default class TransactionsController {
     } catch (error) {
       console.error(error)
 
+      // ATENÇÃO: se a transação for apagada entre a checagem acima e a gravação,
+      // a resposta é 400, e não o 404 usado nos demais casos
       if (error.code === 'E_ROW_NOT_FOUND') {
         throw new BadRequestException('Transaction not found')
       }

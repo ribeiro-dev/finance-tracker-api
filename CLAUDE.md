@@ -20,7 +20,8 @@ npm start            # roda o build
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
 npm run format       # prettier
-npm test             # node ace test (Japa) — ainda não há testes escritos
+npm test             # node ace test (Japa) — testes funcionais em tests/functional
+node ace test functional --files=<arquivo>   # só um subconjunto
 node ace migration:run
 node ace make:migration <nome>
 ```
@@ -55,10 +56,12 @@ Use os aliases de import do `package.json` (`#controllers/*`, `#services/*`, `#m
 | POST | `/auth/login` | não | `{ email, password }` |
 | POST | `/auth/google` | não | `{ code }` vindo do `useGoogleLogin` do frontend |
 | POST | `/auth/register` | não | `{ email, password, name? }`; cria as categorias padrão |
-| GET/POST/PUT/DELETE | `/users`, `/users/:userId` | sim | Administrativo |
+| GET/PUT/DELETE | `/users`, `/users/:userId` | sim | Só a própria conta: GET devolve o usuário logado; PUT/DELETE de outro id → 404. Não há `POST /users` |
 | GET/POST/PUT/DELETE | `/categories`, `/categories/:categoryId` | sim | Filtrado pelo usuário logado |
 | GET/POST/PUT/DELETE | `/transactions`, `/transactions/:transactionId` | sim | GET aceita `start_date`/`end_date`; sem eles, usa o mês atual |
 | GET | `/reports/summary` | sim | `start_date`/`end_date` opcionais; devolve income/expenses/balance |
+
+Categoria ou transação de outro usuário (ou inexistente) em PUT/DELETE responde 404, nunca 401 (o frontend desloga em 401).
 
 Formatos de data aceitos nos filtros: `YYYY-MM-DD` ou `DD-MM-YYYY`.
 
@@ -79,6 +82,7 @@ Para um novo erro HTTP, crie uma classe em `app/exceptions/` seguindo o padrão 
 
 ### Banco de dados
 
+- Com `NODE_ENV=test`, o SQLite usa `tmp/db.test.sqlite3`, separado do banco de dev; o setup dos testes (`tests/bootstrap.ts`) roda as migrations.
 - Tabelas: `users`, `categories` (`user_id` → users, CASCADE) e `transactions` (`user_id`, `category_id` → CASCADE; `amount decimal(10,2)`; `type` é um enum nativo `transaction_type`).
 - Colunas em snake_case no banco e camelCase nos models (naming strategy padrão do Lucid).
 - O Postgres devolve `decimal` e `sum()` como string; por isso existe `consume: Number` em `Transaction.amount` e `Number(...)` no `ReportService`. Mantenha isso ao adicionar campos numéricos ou agregações.

@@ -21,6 +21,10 @@ export class AuthService {
   constructor(private userService: UserService) {}
 
   async verifyCredentials(email: string, plainPassword: string) {
+    // Email não cadastrado devolve `false`, como a senha errada, para a resposta
+    // não revelar quais emails existem.
+    // ATENÇÃO: sem o `hash.verify` esta recusa é mais rápida, então o tempo de
+    // resposta ainda permite distinguir os dois casos
     const user = await User.findBy({ email })
     if (!user) {
       return false

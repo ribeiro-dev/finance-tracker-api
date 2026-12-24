@@ -34,6 +34,7 @@ router
 
     router
       .group(() => {
+        // Restritas à própria conta. Sem POST: o cadastro é feito em /auth/register
         router.get('/', [UsersController, 'index'])
         router.put('/:userId', [UsersController, 'update'])
         router.delete('/:userId', [UsersController, 'destroy'])

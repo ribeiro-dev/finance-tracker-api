@@ -19,6 +19,8 @@ export default class UsersController {
     this.userService = userService
   }
 
+  // Devolve uma lista (formato mantido) só com a conta de quem está logado.
+  // Não há `store`: contas são criadas apenas por `/auth/register` e pelo Google
   async index({ request, response }: HttpContext) {
     const users = await this.userService.findAllByUserId(request.user.id)
     const responseBody: ISuccessResponse = {
@@ -31,8 +33,12 @@ export default class UsersController {
   async update({ request, params, response }: HttpContext) {
     const { userId } = params
 
+    // Só a própria conta; o 404 não revela se o outro id existe.
+    // `userId` vem da URL como string, por isso o `Number`
     if (Number(userId) !== request.user.id) throw new NotFoundException('User not found')
 
+    // O token continua válido depois que a conta é apagada; a busca cobre esse caso.
+    // Fica fora do `try` para o 404 não passar pelo `catch`
     const user = await this.userService.findById(userId)
     if (!user) throw new NotFoundException('User not found')
 
@@ -68,6 +74,7 @@ export default class UsersController {
     if (Number(userId) !== request.user.id) throw new NotFoundException('User not found')
 
     try {
+      // ATENÇÃO: apagar uma conta já apagada (token ainda válido) responde 500
       await this.userService.delete(userId)
       return response.noContent()
     } catch (error) {
