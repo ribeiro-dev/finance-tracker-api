@@ -2,3 +2,5 @@
 {"quando":"2026-12-24T22:46:51.080Z","gatilho":"auto","fase":"desenvolvimento","incidente":"nenhum","fases_aprovadas":3,"tokens_antes":169281,"tokens_depois":24741}
 {"quando":"2026-12-24T22:57:48.666Z","gatilho":"auto","fase":"testes","incidente":"nenhum","fases_aprovadas":6,"tokens_antes":168253,"tokens_depois":25806}
 {"quando":"2026-12-24T23:03:23.781Z","gatilho":"auto","fase":"revisao","incidente":"nenhum","fases_aprovadas":8,"tokens_antes":166952,"tokens_depois":24272}
+{"quando":"2026-12-24T23:09:58.530Z","gatilho":"auto","fase":"entrega","incidente":"nenhum","fases_aprovadas":8,"tokens_antes":168071,"tokens_depois":25401}
+{"quando":"2026-12-24T23:20:27.145Z","gatilho":"auto","fase":"testes","incidente":"nenhum","fases_aprovadas":8,"tokens_antes":167082,"tokens_depois":25733}

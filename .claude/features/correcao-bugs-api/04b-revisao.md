@@ -26,12 +26,13 @@
 ## Achados
 | ID | Rodada | Gravidade | Categoria | arquivo:linha | Problema | Destino (corrigido no incremento N / exceção / débito técnico / descartado) |
 |---|---|---|---|---|---|---|
+| REV-007 | 4 (final) | sugestão | Corretude | app/controllers/categories_controller.ts:87-89 | `delete` de categoria apagada por outra requisição concorrente responde 204 (o service devolve null em silêncio), sem o 404 dos demais casos de corrida; fora da decisão do usuário, sem perda de dados | débito técnico |
 | REV-006 | 2 (final) | importante | Legibilidade | app/controllers/transactions_controller.ts:101-102 (e categories_controller.ts:52, users_controller.ts:77) | Comentários do D1 com status/caminho errados: o `catch` responde 400 `E_INTERNAL_SERVER_ERROR` (o `handle()` usa `badRequest`), não 500 nem via `E_ROW_NOT_FOUND` | corrigido no incremento REV-006-correcao |
 | REV-004 | inc-3 | sugestão | Segurança | app/services/auth_service.ts:24-27 | Email inexistente retorna antes do `hash.verify`: enumeração por tempo de resposta | débito técnico |
 | REV-005 | inc-3 | sugestão | Corretude | app/services/report_service.ts:9 | Fim do período no summary exclui transações do último dia depois de 00:00 (padrão já existente em transações) | débito técnico; cobrir na Fase 5 |
-| REV-002 | inc-2 | sugestão | Corretude | app/controllers/users_controller.ts:70-75 | `destroy` da própria conta já apagada responde 500 (`findByOrFail` no `catch`) | débito técnico (mesmo item do ARQ-006) |
-| REV-003 | inc-2 | sugestão | Legibilidade | app/controllers/users_controller.ts:51-60 | `catch` do `update` trata erros que não ocorrem mais e mensagem "Error creating user" | débito técnico |
-| REV-001 | inc-1 | sugestão | Corretude | app/controllers/transactions_controller.ts:96-98 | `catch` do `update` converte `E_ROW_NOT_FOUND` em 400 (corrida) | débito técnico (mesmo item do ARQ-006) |
+| REV-002 | inc-2 | sugestão | Corretude | app/controllers/users_controller.ts:70-75 | `destroy` da própria conta já apagada responde 500 (`findByOrFail` no `catch`) | corrigido no incremento 7-correcao (decisão do usuário) |
+| REV-003 | inc-2 | sugestão | Legibilidade | app/controllers/users_controller.ts:51-60 | `catch` do `update` trata erros que não ocorrem mais e mensagem "Error creating user" | débito técnico; em parte resolvido no 7-correcao (validação fora do `try`) |
+| REV-001 | inc-1 | sugestão | Corretude | app/controllers/transactions_controller.ts:96-98 | `catch` do `update` converte `E_ROW_NOT_FOUND` em 400 (corrida) | corrigido no incremento 7-correcao (decisão do usuário) |
 
 ## Fora do escopo da feature
 Nenhum: os 20 arquivos do diff estão em "Arquivos criados ou alterados" do 04.
@@ -45,6 +46,7 @@ Nenhum: os 20 arquivos do diff estão em "Arquivos criados ou alterados" do 04.
 | 1 (final) | 2026-12-24 23:42 | 20 | 0 | sim (nenhum achado novo; typecheck ok, sem lint novo, 34/34) |
 | 2 (final) | 2026-12-25 00:12 | D1, testes e CLAUDE.md (d168d98..b6d1dc2) | 0 | sim (REV-006 importante; 59/59) |
 | 3 (final) | 2026-12-25 00:30 | 3 (b6d1dc2..290fb13) | 0 | sim (REV-006 resolvido; nenhum achado novo; 59/59) |
+| 4 (final) | 2026-12-25 01:20 | 8 (df8ece0..79e6edb, 7-correcao) | 0 | sim (REV-001, REV-002 e ARQ-006 resolvidos; REV-007 sugestão; typecheck ok, sem lint novo, 61/61) |
 
 ## Revisão da arquitetura
 
@@ -67,7 +69,7 @@ Nenhum: os 20 arquivos do diff estão em "Arquivos criados ou alterados" do 04.
 | ARQ-008 | 2 | sugestão | A3 | 03:Verificação (0a) | O Japa pode não rodar o setup sem specs | Observação no 03: verificar na primeira execução da 0b |
 
 ## Aprendizados aplicados
-Nenhum.
+Rodada 4: AP-004 (status conferido no `handle()`) e AP-002 (`throw`/`await` ausentes), ambas não revisadas, só como guia.
 
 ## Resultado
 
@@ -75,4 +77,4 @@ Revisão aprovada: sim
 
 ## Aprovação
 - Aprovado por: automático
-- Data/hora: 2026-12-24 23:43
+- Data/hora: 2026-12-25 01:20 (rodada 4)

@@ -13,7 +13,7 @@ Revisão exigida: sim
 Evidência exigida: sim
 Arquitetura revisada: sim
 Criado em: 2026-12-24 02:03
-Última atualização: 2026-12-25 00:10
+Última atualização: 2026-12-25 01:45
 
 <!--
 NÃO altere o nome nem o formato das linhas acima. Os hooks de métricas leem "Fase atual:" literalmente.
@@ -39,7 +39,7 @@ Valores válidos de "Incidente atual": número do incidente aberto na Fase 7 (ex
 | Desenvolvimento | aprovada | automático | 2026-12-24 23:36 | 04-desenvolvimento.md |
 | Revisão | aprovada | automático | 2026-12-24 23:43 | 04b-revisao.md |
 | Documentação | aprovada | automático | 2026-12-24 23:55 | docs/v2/documentacao.md |
-| Testes | aprovada | automático | 2026-12-25 00:10 | 05-testes.md |
+| Testes | aprovada | automático | 2026-12-25 01:45 (rodada 4) | 05-testes.md |
 | Entrega | em_andamento | | | 06-entrega.md |
 | Aprendizado (só refatoração) | aprovada | automático | 2026-12-25 00:20 | .claude/aprendizados.md |
 
@@ -50,6 +50,7 @@ Valores válidos de "Incidente atual": número do incidente aberto na Fase 7 (ex
 | Data/hora | Fase | Exceção | Risco assumido | Aprovado por |
 |---|---|---|---|---|
 | 2026-12-24 22:40 | Desenvolvimento | INV-003 descreve 409 e `isActive`, mas o comportamento real (preservado e caracterizado) é 400 `E_CONFLICT` e register sem `isActive`/`name` vazio | Nenhum: comportamento atual mantido; o frontend não depende do status | ribeiro-dev (opção apresentada, sem objeção) |
+| 2026-12-25 01:00 | Desenvolvimento | INV-003 atualizado por decisão do usuário: email repetido passa a responder 409 `E_CONFLICT` (era 400). `ConflictException` e `InternalServerErrorException` passam a responder com o status declarado (409 e 500), e recurso apagado durante a operação (corrida) passa a responder 404 em vez de 400. Palavras do usuário: "corrija tambem, por favor" (corrida, ARQ-006/REV-001/REV-002) e "pode corrigir" (exceções que respondem 400 apesar do status 500/409) | O frontend só trata 401 e `E_INVALID_TOKEN`; 409/500/404 no lugar de 400 não o afetam | ribeiro-dev |
 
 ## Decisões automáticas
 

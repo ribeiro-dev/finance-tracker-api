@@ -23,6 +23,9 @@
 | b6d1dc2 | add: tests for the ownership, users, report dates and token fixes |
 | 290fb13 | fix: correct comments about error status codes |
 | 6bc2dcf | add: fluxo-dev artifacts, docs and learnings for the bug fixes |
+| df8ece0 | add: delivery link and metrics report |
+| 79e6edb | fix: answer conflict, server errors and race cases with the right status |
+| (este) | add: race condition tests and round 4 artifacts |
 
 ## Pull Request
 - Link: a abrir pelo link de criação (o `gh` não está instalado nesta máquina): https://github.com/ribeiro-dev/finance-tracker-api/compare/develop...fix/bugs?expand=1 — descrição pronta no próprio `06-entrega.md`
@@ -40,13 +43,14 @@
 |---|---|---|---|---|
 | 2026-12-24 02:03 | Planejamento | Retomar a branch `fix/bugs`, criada a partir da `develop` | Criar uma branch nova | Branch criada para este trabalho e atualizada |
 | 2026-12-24 02:30 | Arquitetura | ARQ-001 a ARQ-005 e ARQ-007 corrigidos; ARQ-006 como débito técnico; ARQ-008 como observação | Aceitar os achados importantes como exceção | A execução automática corrige todo achado importante |
+| 2026-12-25 01:00 | Desenvolvimento | Incremento 7-correcao a pedido do usuário: 409/500 reais e corrida → 404 | Manter como débito | Pedido do usuário ("corrija tambem", "pode corrigir") |
 | 2026-12-25 00:20 | Aprendizado | AP-001 a AP-004 gravadas em `.claude/aprendizados.md` sem revisão humana | Esperar a aprovação | Execução automática |
 
-**Achados corrigidos na Revisão final:** REV-006 (comentários com status de erro errados), corrigido em 290fb13; a revisão final teve 3 rodadas e os testes 3 rodadas (59/59).
+**Achados corrigidos na Revisão final:** REV-006 (comentários com status de erro errados), corrigido em 290fb13. Depois, a pedido do usuário, ARQ-006, REV-001, REV-002 e parte do REV-003 foram corrigidos em 79e6edb. A revisão final teve 4 rodadas e os testes 4 rodadas (68/68).
 
-**Achados aceitos como débito técnico:** ARQ-006, REV-001 a REV-005 (ver `04-desenvolvimento.md`)
+**Achados aceitos como débito técnico:** REV-004, REV-005, REV-007 e o resto do REV-003 (ver `04-desenvolvimento.md`)
 
-**Paradas obrigatórias e como foram resolvidas:** Parada obrigatória (motivo 1) na caracterização. O `better-sqlite3` não carregava no Node 26 (resolvido com o Node 24), e o INV-003 previa 409, mas a API responde 400. Resolvido com a exceção registrada no manifest: o comportamento atual foi mantido.
+**Paradas obrigatórias e como foram resolvidas:** Parada obrigatória (motivo 1) na caracterização. O `better-sqlite3` não carregava no Node 26 (resolvido com o Node 24), e o INV-003 previa 409, mas a API responde 400. Resolvido com a exceção registrada no manifest: o comportamento foi mantido naquela hora e passou a 409 depois, por decisão do usuário (2026-12-25 01:00).
 
 **Lições gravadas sem aprovação:** AP-001, AP-002, AP-003 e AP-004 (`nao-revisada`)
 
@@ -63,16 +67,17 @@ Corrige 3 falhas de autorização e 5 bugs de comportamento da API, alinha o REA
 - ALT-11: `expiresAt` em ms corretos (somava segundos a ms)
 - REQ-01: README com o prefixo `/api`, o Postgres em produção e o login com Google; `/reports/categories` removido
 - REQ-02: testes das falhas de autorização
+- A pedido do usuário: `ConflictException` responde 409 (registro com email repetido) e `InternalServerErrorException` responde 500; transação ou categoria apagada durante PUT/DELETE responde 404; payload inválido no POST /categories e no PUT /users/:id responde 422
 
 Recusas por dono respondem 404, nunca 401, porque o frontend desloga em 401.
 
 ### Revisão e testes
 - Revisão: revisões curtas dos incrementos 1 a 3 e revisão final aprovadas, sem achado bloqueante aberto.
-- Testes: `node ace test` 59/59 (34 de caracterização e 25 das correções). Teste de mutação: 10 de 11 mutações detectadas; a que sobreviveu é equivalente. Cobertura não medida, porque o projeto não tem provider de cobertura.
+- Testes: `node ace test` 68/68 (34 de caracterização e 34 das correções, incluindo corrida simulada). Teste de mutação: 16 de 17 mutações detectadas; a que sobreviveu é equivalente. Cobertura não medida, porque o projeto não tem provider de cobertura.
 
 ### Riscos e exceções
-- INV-003: o registro com email repetido continua respondendo 400 `E_CONFLICT`, não 409. Comportamento mantido.
-- Débito técnico: `InternalServerErrorException` e `ConflictException` respondem 400, apesar do `static status` declarado; validações dentro de `try` em alguns controllers; o fim do período no summary pode deixar de fora o último dia quando há horário (REV-005).
+- Mudança de status visível ao frontend: email repetido no registro 400 → 409 (`E_CONFLICT` mantido); erros internos 400 → 500; validação no POST /categories e no PUT /users 400 → 422. O frontend só trata o status 401 (`../frontend/src/lib/api.ts:28`) e já lê os dois formatos de erro (`{ error }` e o `{ errors: [...] }` do 422), então não precisa mudar.
+- Débito técnico: corrida no DELETE de categoria responde 204 (REV-007); o fim do período no summary pode deixar de fora o último dia quando há horário (REV-005).
 
 ### Notas para o pipeline e para o deploy
 | Item | Detalhe |
