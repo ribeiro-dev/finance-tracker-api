@@ -132,3 +132,66 @@ test.group('Categories | isolation between users (INV-011)', (group) => {
     assert.deepEqual(response.body(), { data: [] })
   })
 })
+
+// Intentional change approved on 2026-12-24 (02-requisitos.md): ownership refusal is 404, never 401
+test.group('Categories | ownership (ALT-04)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('ALT-04: PUT /categories/:id of another user returns 404 E_NOT_FOUND and changes nothing', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const otherCategory = await createCategory(other.user.id, 'Do outro')
+
+    const response = await client
+      .put(`/api/categories/${otherCategory.id}`)
+      .header('Authorization', owner.auth)
+      .json({ name: 'Invadida' })
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+    assert.isString(response.body().error.message)
+    assert.notProperty(response.body(), 'data')
+
+    await otherCategory.refresh()
+    assert.equal(otherCategory.name, 'Do outro')
+    assert.equal(otherCategory.userId, other.user.id)
+  })
+
+  test('ALT-04: DELETE /categories/:id of another user returns 404 E_NOT_FOUND and keeps the category', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const otherCategory = await createCategory(other.user.id, 'Do outro')
+
+    const response = await client
+      .delete(`/api/categories/${otherCategory.id}`)
+      .header('Authorization', owner.auth)
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+    assert.isNotNull(await Category.find(otherCategory.id))
+  })
+
+  test('ALT-04: PUT and DELETE /categories/:id of a missing category return 404 E_NOT_FOUND', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const update = await client
+      .put('/api/categories/999999')
+      .header('Authorization', owner.auth)
+      .json({ name: 'Nada' })
+    update.assertStatus(404)
+    assert.equal(update.body().error.code, 'E_NOT_FOUND')
+
+    const destroy = await client
+      .delete('/api/categories/999999')
+      .header('Authorization', owner.auth)
+    destroy.assertStatus(404)
+    assert.equal(destroy.body().error.code, 'E_NOT_FOUND')
+  })
+})

@@ -274,3 +274,160 @@ test.group('Transactions | category validation on update (INV-016)', (group) => 
     assert.equal(transaction.categoryId, ownerCategory.id)
   })
 })
+
+// Intentional changes approved on 2026-12-24 (02-requisitos.md): ownership refusal is 404, never 401
+test.group('Transactions | ownership (ALT-01, ALT-02, ALT-03)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('ALT-01: DELETE /transactions/:id of another user returns 404 E_NOT_FOUND and keeps the transaction', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const otherCategory = await createCategory(other.user.id)
+    const transaction = await createTransaction(other.user.id, otherCategory.id, {
+      title: 'Do outro',
+    })
+
+    const response = await client
+      .delete(`/api/transactions/${transaction.id}`)
+      .header('Authorization', owner.auth)
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+    assert.isString(response.body().error.message)
+    assert.notProperty(response.body(), 'data')
+
+    const stored = await Transaction.find(transaction.id)
+    assert.isNotNull(stored)
+    assert.equal(stored!.title, 'Do outro')
+    assert.equal(stored!.userId, other.user.id)
+  })
+
+  test('ALT-01: DELETE /transactions/:id of a missing transaction returns 404 E_NOT_FOUND', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const response = await client
+      .delete('/api/transactions/999999')
+      .header('Authorization', owner.auth)
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+  })
+
+  test('ALT-02: PUT /transactions/:id of another user returns 404 E_NOT_FOUND and changes nothing', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const ownerCategory = await createCategory(owner.user.id)
+    const otherCategory = await createCategory(other.user.id)
+    const transaction = await createTransaction(other.user.id, otherCategory.id, {
+      title: 'Do outro',
+      amount: 10,
+    })
+
+    const response = await client
+      .put(`/api/transactions/${transaction.id}`)
+      .header('Authorization', owner.auth)
+      .json({ title: 'Invadido', amount: 99, categoryId: ownerCategory.id })
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+    assert.isString(response.body().error.message)
+
+    await transaction.refresh()
+    assert.equal(transaction.title, 'Do outro')
+    assert.equal(transaction.amount, 10)
+    assert.equal(transaction.categoryId, otherCategory.id)
+  })
+
+  test('ALT-02: PUT /transactions/:id of another user without categoryId also returns 404', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const otherCategory = await createCategory(other.user.id)
+    const transaction = await createTransaction(other.user.id, otherCategory.id, {
+      title: 'Do outro',
+    })
+
+    const response = await client
+      .put(`/api/transactions/${transaction.id}`)
+      .header('Authorization', owner.auth)
+      .json({ title: 'Invadido' })
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+    await transaction.refresh()
+    assert.equal(transaction.title, 'Do outro')
+  })
+
+  test('ALT-02: PUT /transactions/:id of a missing transaction returns 404 E_NOT_FOUND', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+    const category = await createCategory(owner.user.id)
+
+    const response = await client
+      .put('/api/transactions/999999')
+      .header('Authorization', owner.auth)
+      .json({ title: 'Nada', categoryId: category.id })
+
+    response.assertStatus(404)
+    assert.equal(response.body().error.code, 'E_NOT_FOUND')
+  })
+
+  test('ALT-03: POST /transactions with a category of another user returns 400 and creates nothing', async ({
+    client,
+    assert,
+  }) => {
+    const { owner, other } = await createOwnerAndOther()
+    const otherCategory = await createCategory(other.user.id)
+
+    const response = await client
+      .post('/api/transactions')
+      .header('Authorization', owner.auth)
+      .json({
+        title: 'Intrusa',
+        amount: 50,
+        date: currentMonthDate().toISO(),
+        type: TransactionType.EXPENSE,
+        categoryId: otherCategory.id,
+      })
+
+    response.assertStatus(400)
+    assert.equal(response.body().error.code, 'E_BAD_REQUEST')
+    assert.isString(response.body().error.message)
+    assert.notProperty(response.body(), 'data')
+
+    assert.lengthOf(await Transaction.query().where('user_id', owner.user.id), 0)
+    assert.lengthOf(await Transaction.query().where('category_id', otherCategory.id), 0)
+  })
+
+  // A missing category never reaches the ownership check: the validator's exists rule rejects it first
+  test('POST /transactions with a missing category is rejected by validation (422) and creates nothing', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const response = await client
+      .post('/api/transactions')
+      .header('Authorization', owner.auth)
+      .json({
+        title: 'Sem categoria',
+        amount: 50,
+        date: currentMonthDate().toISO(),
+        type: TransactionType.EXPENSE,
+        categoryId: 999999,
+      })
+
+    response.assertStatus(422)
+    assert.lengthOf(await Transaction.query().where('user_id', owner.user.id), 0)
+  })
+})

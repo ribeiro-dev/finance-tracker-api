@@ -3,6 +3,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import env from '#start/env'
 import jwt from 'jsonwebtoken'
 import { OAuth2Client } from 'google-auth-library'
+import type { Assert } from '@japa/assert'
 
 import User from '#models/user'
 import Category from '#models/category'
@@ -237,5 +238,116 @@ test.group('Auth | middleware (INV-004)', (group) => {
     const response = await client.get('/api/categories').header('Authorization', owner.auth)
 
     response.assertStatus(200)
+  })
+})
+
+const ONE_HOUR_MS = 3_600_000
+
+/**
+ * ALT-11: expiresAt is the expiration timestamp in milliseconds, now + 3,600,000 ms,
+ * consistent with the JWT `exp` (seconds).
+ */
+function assertExpiresAt(
+  assert: Assert,
+  accessToken: string,
+  expiresAt: number,
+  before: number,
+  after: number
+) {
+  assert.isNumber(expiresAt)
+  assert.isAtLeast(expiresAt, before + ONE_HOUR_MS)
+  assert.isAtMost(expiresAt, after + ONE_HOUR_MS)
+
+  const decoded = jwt.decode(accessToken) as { exp: number; iat: number }
+  assert.equal(decoded.exp - decoded.iat, 3600)
+  // exp is truncated to seconds; allow the rounding plus the gap between sign and Date.now()
+  assert.isBelow(Math.abs(expiresAt - decoded.exp * 1000), 2000)
+}
+
+// Intentional changes approved on 2026-12-24 (02-requisitos.md)
+test.group('Auth | login and token expiration (ALT-10, ALT-11)', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  const originalGetToken = OAuth2Client.prototype.getToken
+  const originalVerifyIdToken = OAuth2Client.prototype.verifyIdToken
+
+  group.each.teardown(() => {
+    OAuth2Client.prototype.getToken = originalGetToken
+    OAuth2Client.prototype.verifyIdToken = originalVerifyIdToken
+  })
+
+  test('ALT-10: login with an unknown email returns 400 E_INVALID_CREDENTIALS, like the wrong password', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const unknown = await client
+      .post('/api/auth/login')
+      .json({ email: `nobody-${Date.now()}@example.com`, password: DEFAULT_PASSWORD })
+    const wrongPassword = await client
+      .post('/api/auth/login')
+      .json({ email: owner.user.email, password: 'wrong-password' })
+
+    unknown.assertStatus(400)
+    assert.equal(unknown.body().error.code, 'E_INVALID_CREDENTIALS')
+    assert.notProperty(unknown.body(), 'data')
+    // Same answer for both cases, so the response does not reveal which emails exist
+    assert.equal(wrongPassword.status(), unknown.status())
+    assert.deepEqual(unknown.body(), wrongPassword.body())
+  })
+
+  test('ALT-11: login expiresAt is now + 3,600,000 ms and matches the JWT exp', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+
+    const before = Date.now()
+    const response = await client
+      .post('/api/auth/login')
+      .json({ email: owner.user.email, password: DEFAULT_PASSWORD })
+    const after = Date.now()
+
+    response.assertStatus(200)
+    const { accessToken, expiresAt } = response.body().data
+    assertExpiresAt(assert, accessToken, expiresAt, before, after)
+  })
+
+  test('ALT-11: register token.expiresAt is now + 3,600,000 ms and matches the JWT exp', async ({
+    client,
+    assert,
+  }) => {
+    const email = `exp-${Date.now()}@example.com`
+
+    const before = Date.now()
+    const response = await client.post('/api/auth/register').json({ email, password: 'secret123' })
+    const after = Date.now()
+
+    response.assertStatus(201)
+    const { accessToken, expiresAt } = response.body().token
+    assertExpiresAt(assert, accessToken, expiresAt, before, after)
+  })
+
+  test('ALT-11: Google login expiresAt is now + 3,600,000 ms and matches the JWT exp', async ({
+    client,
+    assert,
+  }) => {
+    const { owner } = await createOwnerAndOther()
+    // Google is an external dependency: only the OAuth2Client network calls are faked
+    OAuth2Client.prototype.getToken = (async () => ({
+      tokens: { id_token: 'fake-id-token' },
+    })) as any
+    OAuth2Client.prototype.verifyIdToken = (async () => ({
+      getPayload: () => ({ email: owner.user.email, name: 'Owner' }),
+    })) as any
+
+    const before = Date.now()
+    const response = await client.post('/api/auth/google').json({ code: 'auth-code' })
+    const after = Date.now()
+
+    response.assertStatus(200)
+    const { accessToken, expiresAt } = response.body().data
+    assertExpiresAt(assert, accessToken, expiresAt, before, after)
   })
 })
