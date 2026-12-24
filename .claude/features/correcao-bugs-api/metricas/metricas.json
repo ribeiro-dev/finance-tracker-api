@@ -642,14 +642,14 @@
     },
     {
       "fase": "entrega",
-      "tokens": 754742,
+      "tokens": 1783178,
       "tokens_detalhe": {
-        "input": 10,
-        "output": 4643,
-        "cache_criacao": 11122,
-        "cache_leitura": 738967
+        "input": 24,
+        "output": 7040,
+        "cache_criacao": 19048,
+        "cache_leitura": 1757066
       },
-      "tempo_execucao_min": 0.7,
+      "tempo_execucao_min": 1.6,
       "intervalos": [
         [
           1798153199971,
@@ -657,25 +657,25 @@
         ],
         [
           1798153535762,
-          1798153542550
+          1798153592779
         ]
       ],
       "subagentes": {},
-      "atualizado_em": "2026-12-24T23:05:42.556Z"
+      "atualizado_em": "2026-12-24T23:06:32.780Z"
     }
   ],
   "total": {
-    "tokens": 32238025,
+    "tokens": 33266461,
     "tokens_detalhe": {
-      "input": 588,
-      "output": 233046,
-      "cache_criacao": 1663908,
-      "cache_leitura": 30340483
+      "input": 602,
+      "output": 235443,
+      "cache_criacao": 1671834,
+      "cache_leitura": 31358582
     },
-    "tempo_execucao_min": 42,
+    "tempo_execucao_min": 42.9,
     "tempo_humano_min": 62.7
   },
-  "atualizado_em": "2026-12-24T23:05:42.556Z",
+  "atualizado_em": "2026-12-24T23:06:32.780Z",
   "linha_do_tempo": [
     {
       "fase": "requisitos",

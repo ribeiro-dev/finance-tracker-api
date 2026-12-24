@@ -22,10 +22,10 @@
 | 4db49bd | ref: comment the bug fixes and update CLAUDE.md |
 | b6d1dc2 | add: tests for the ownership, users, report dates and token fixes |
 | 290fb13 | fix: correct comments about error status codes |
-| (este) | add: fluxo-dev artifacts, docs and learnings for the bug fixes |
+| 6bc2dcf | add: fluxo-dev artifacts, docs and learnings for the bug fixes |
 
 ## Pull Request
-- Link: PR_LINK
+- Link: a abrir pelo link de criação (o `gh` não está instalado nesta máquina): https://github.com/ribeiro-dev/finance-tracker-api/compare/develop...fix/bugs?expand=1 — descrição pronta no próprio `06-entrega.md`
 - Aberto em: 2026-12-25 00:25
 - Revisores: a definir pelo usuário
 - CI da branch: sem CI configurado
