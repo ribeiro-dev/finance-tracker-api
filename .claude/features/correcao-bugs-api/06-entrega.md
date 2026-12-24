@@ -25,7 +25,7 @@
 | 6bc2dcf | add: fluxo-dev artifacts, docs and learnings for the bug fixes |
 | df8ece0 | add: delivery link and metrics report |
 | 79e6edb | fix: answer conflict, server errors and race cases with the right status |
-| (este) | add: race condition tests and round 4 artifacts |
+| 6d609b9 | add: race condition tests and round 4 artifacts |
 
 ## Pull Request
 - Link: a abrir pelo link de criação (o `gh` não está instalado nesta máquina): https://github.com/ribeiro-dev/finance-tracker-api/compare/develop...fix/bugs?expand=1 — descrição pronta no próprio `06-entrega.md`
