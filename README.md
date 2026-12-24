@@ -11,11 +11,11 @@ Seguindo uma arquitetura limpa e escalável, e também as convenções do Adonis
 
 ## 🚀 Features
 
-- 🔐 Autenticação JWT  
+- 🔐 Autenticação JWT, com login por email e senha ou com Google  
 - 🗂 CRUD de categorias e transações  
-- 📊 Relatórios por categoria e intervalo de datas
+- 📊 Relatório de receitas, despesas e saldo por intervalo de datas
 - 🧱 Arquitetura escalável
-- 💾 Banco de dados SQLite
+- 💾 Banco de dados SQLite em desenvolvimento e Postgres (Supabase) em produção
 
 ## 🧱 Estrutura do Projeto
 
@@ -86,6 +86,8 @@ node ace migration:run
 npm run dev
 ```
 
+Em desenvolvimento a API usa SQLite (`tmp/db.sqlite3`); com `NODE_ENV=production`, usa o Postgres configurado pelas variáveis `DB_*`.
+
 Quando estiver rodando, voce pode acessar:
 
 - API URL → `http://localhost:3333/health`
@@ -102,15 +104,18 @@ Se tudo estiver funcionando, a API deve retornar um JSON:
 
 ## 📊 Exemplos de Endpoints
 
+Todas as rotas abaixo ficam sob o prefixo `/api` (exceto `/health`).
+
 | Method | Endpoint | Description |
 |-------|-----------------------|-------------|
-| `POST`| `/auth/login`         | Login and recebimento do token JWT |
-| `GET` | `/categories`         | Lista categorias do usuário |
-| `POST`| `/categories`         | Cria uma nova categoria |
-| `GET` | `/transactions`       | Lista transações do usuário |
-| `POST`| `/transactions`       | Cria uma nova transação |
-| `GET` | `/reports/summary`    | Obtém a renda total, despesas e saldo |
-| `GET` | `/reports/categories` | Obtém despesas por categoria |
+| `POST`| `/api/auth/login`     | Login e recebimento do token JWT |
+| `POST`| `/api/auth/google`    | Login com Google (código do OAuth) |
+| `POST`| `/api/auth/register`  | Cadastro de usuário |
+| `GET` | `/api/categories`     | Lista categorias do usuário |
+| `POST`| `/api/categories`     | Cria uma nova categoria |
+| `GET` | `/api/transactions`   | Lista transações do usuário |
+| `POST`| `/api/transactions`   | Cria uma nova transação |
+| `GET` | `/api/reports/summary` | Obtém a renda total, despesas e saldo |
 
 ---
 
