@@ -1,10 +1,11 @@
 import User from '#models/user'
-import { IUserCreate, IUserRetrieve, IUserUpdate } from '../interfaces/user.js'
+import { IUserRetrieve, IUserUpdate } from '../interfaces/user.js'
 
 export class UserService {
-  async findAll(): Promise<IUserRetrieve[]> {
+  async findAllByUserId(userId: number): Promise<IUserRetrieve[]> {
     const users = await User.query()
       .select('*')
+      .where('id', userId)
       .preload('categories')
       .exec()
 
@@ -40,18 +41,6 @@ export class UserService {
   async findByEmail(email: string): Promise<IUserRetrieve | null> {
     const user = await User.findBy({ email })
     return user ? user.toResponse() : null
-  }
-
-  async create(payload: IUserCreate): Promise<IUserRetrieve> {
-    const user = await User.create(payload)
-    const created = {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      isActive: user.isActive,
-    } as IUserRetrieve
-
-    return created
   }
 
   async update(userId: number, payload: IUserUpdate) {
