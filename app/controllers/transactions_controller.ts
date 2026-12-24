@@ -3,7 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 import InternalServerErrorException from '#exceptions/internal_server_error_exception'
 import BadRequestException from '#exceptions/bad_request_exception'
-import UnauthorizedException from '#exceptions/unauthorized_exception'
+import NotFoundException from '#exceptions/not_found_exception'
 
 import { TransactionService } from '#services/transaction_service'
 import { createTransactionValidator, getTransactionsValidator, updateTransactionValidator } from '#validators/transaction'
@@ -49,7 +49,7 @@ export default class TransactionsController {
     const userId = request.user.id
     const payload = await request.validateUsing(createTransactionValidator)
 
-    const categoryBelongsToUser = this.categoryService.userIsOwner(payload.categoryId, userId)
+    const categoryBelongsToUser = await this.categoryService.userIsOwner(payload.categoryId, userId)
     if (!categoryBelongsToUser) {
       throw new BadRequestException('Category is not valid')
     }
@@ -74,19 +74,14 @@ export default class TransactionsController {
     const payload = await request.validateUsing(updateTransactionValidator)
 
     const transaction = await this.transactionService.findById(transactionId)
-    if (!transaction) {
-      throw new BadRequestException('Transaction not found')
+    if (!transaction || transaction.creator.id !== userId) {
+      throw new NotFoundException('Transaction not found')
     }
 
     const categoryId = payload.categoryId ?? transaction.category.id
     const categoryBelongsToUser = await this.categoryService.userIsOwner(categoryId, userId)
     if (!categoryBelongsToUser) {
       throw new BadRequestException('Invalid category id')
-    }
-
-    const userIsOwner = transaction.creator.id == userId
-    if (!userIsOwner) {
-      throw new BadRequestException('User is not owner of the category')
     }
 
     try {
@@ -112,13 +107,9 @@ export default class TransactionsController {
     const userId = request.user.id
 
     const transaction = await this.transactionService.findById(transactionId)
-    if (!transaction) {
-      throw new BadRequestException('Transaction not found')
+    if (!transaction || transaction.creator.id !== userId) {
+      throw new NotFoundException('Transaction not found')
     }
-
-    const userIsOwner = transaction.creator.id == userId
-    if (!userIsOwner)
-      new UnauthorizedException('Transaction doesn\'t belong to the user')
 
     const deleted = await this.transactionService.delete(transactionId)
     if (!deleted)

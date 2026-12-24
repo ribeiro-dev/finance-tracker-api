@@ -4,7 +4,7 @@ import { createCategoryValidator, updateCategoryValidator } from '#validators/ca
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ISuccessResponse } from '../interfaces/responses.js'
-import BadRequestException from '#exceptions/bad_request_exception'
+import NotFoundException from '#exceptions/not_found_exception'
 
 @inject()
 export default class CategoriesController {
@@ -50,7 +50,7 @@ export default class CategoriesController {
 
     const categoryExists = await this.categoryService.userIsOwner(categoryId, userId)
     if (!categoryExists) {
-      throw new BadRequestException('Categoria nao encontrada')
+      throw new NotFoundException('Category not found')
     }
 
     try {
@@ -75,7 +75,7 @@ export default class CategoriesController {
 
     const categoryExists = await this.categoryService.userIsOwner(categoryId, userId)
     if (!categoryExists) {
-      throw new BadRequestException('Categoria nao encontrada')
+      throw new NotFoundException('Category not found')
     }
 
     try {
