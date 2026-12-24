@@ -28,7 +28,7 @@
 | 6d609b9 | add: race condition tests and round 4 artifacts |
 
 ## Pull Request
-- Link: a abrir pelo link de criação (o `gh` não está instalado nesta máquina): https://github.com/ribeiro-dev/finance-tracker-api/compare/develop...fix/bugs?expand=1 — descrição pronta no próprio `06-entrega.md`
+- Link: aberto pelo usuário pelo link de criação (o `gh` não está instalado nesta máquina): https://github.com/ribeiro-dev/finance-tracker-api/compare/develop...fix/bugs?expand=1 — descrição pronta no próprio `06-entrega.md`
 - Aberto em: 2026-12-25 00:25
 - Revisores: a definir pelo usuário
 - CI da branch: sem CI configurado

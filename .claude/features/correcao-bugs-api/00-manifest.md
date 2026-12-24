@@ -4,7 +4,7 @@ Slug: correcao-bugs-api
 Modo: refatoracao
 Execução: automatica
 Fase atual: entrega
-Status: em_andamento
+Status: pr_aberto
 Incidente atual: nenhum
 Incrementos concluídos: 6/6
 Incremento em andamento: nenhum
